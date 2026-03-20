@@ -104,15 +104,39 @@
       return false;
     }
 
-    if (!row.closest('[role="grid"]') && !row.matches('[data-sentry-component="renderRow"]')) {
+    if (row.getAttribute('role') === 'rowgroup') {
+      return false;
+    }
+
+    if (
+      row.classList.contains('ReactVirtualized__Grid__innerScrollContainer') ||
+      row.matches('.ReactVirtualized__Grid__innerScrollContainer')
+    ) {
+      return false;
+    }
+
+    const isVirtualizedRow =
+      row.parentElement?.classList.contains('ReactVirtualized__Grid__innerScrollContainer') &&
+      row.style.position === 'absolute' &&
+      row.style.width;
+
+    if (!isVirtualizedRow && !row.matches('[data-sentry-component="renderRow"]')) {
       return false;
     }
 
     return Boolean(
-      row.querySelector('a[href*="/wallet/"]') ||
-      row.querySelector('[data-sentry-element="TransactionType"]') ||
+      findTxnIcon(row) &&
+      row.querySelector('a[href*="/wallet/"]') &&
       row.querySelector('a[href*="/tx/"]')
     );
+  }
+
+  function cleanupMisclassifiedRows(root = document) {
+    root.querySelectorAll(`.${BUY_CLASS}, .${SELL_CLASS}`).forEach((node) => {
+      if (!isTxnRow(node)) {
+        node.classList.remove(BUY_CLASS, SELL_CLASS);
+      }
+    });
   }
 
   function paintRow(row) {
@@ -131,6 +155,8 @@
   }
 
   function scan(root = document) {
+    cleanupMisclassifiedRows(root);
+
     const selector = [
       '[data-sentry-component="renderRow"]',
       '[role="grid"] .ReactVirtualized__Grid__innerScrollContainer > div',
