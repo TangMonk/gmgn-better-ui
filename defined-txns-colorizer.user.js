@@ -35,7 +35,7 @@
     style.id = STYLE_ID;
     style.textContent = `
       .${SELL_CLASS}, .${SELL_CLASS} * {
-        color: #ff4d4f !important;
+        color: #e53935 !important;
       }
 
       .${BUY_CLASS}, .${BUY_CLASS} * {
