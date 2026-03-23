@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GMGN 活动表格买卖行改色
 // @namespace    https://gmgn.ai/
-// @version      0.1.0
+// @version      0.1.2
 // @description  将 GMGN 活动表格中的买入行文字改为白色，卖出行文字改为红色。
 // @author       Codex
 // @match        https://gmgn.ai/*
@@ -26,71 +26,62 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      #rc-tabs-1-panel-activity .${BUY_CLASS} :is(div, span, a, p, td) {
+      div[role="tabpanel"][id$="-panel-activity"] .${BUY_CLASS} :is(div, span, a, p, td) {
         color: #ffffff !important;
       }
 
-      #rc-tabs-1-panel-activity .${SELL_CLASS} :is(div, span, a, p, td) {
+      div[role="tabpanel"][id$="-panel-activity"] .${SELL_CLASS} :is(div, span, a, p, td) {
         color: #f26682 !important;
+      }
+
+      div[data-sentry-component="MakerTags"] [data-sentry-element="UserTagImg"] {
+        width: 22px !important;
+        height: 22px !important;
+      }
+
+      div[data-sentry-component="MakerTags"] [data-sentry-element="UserTagImg"] img {
+        width: 22px !important;
+        height: 22px !important;
       }
     `;
 
     document.head.appendChild(style);
   }
 
-  function getActivityPanel() {
-    return document.querySelector('#rc-tabs-1-panel-activity');
+  function getActivityPanels() {
+    return Array.from(
+      document.querySelectorAll('div[role="tabpanel"][id$="-panel-activity"]')
+    );
   }
 
   function getRowType(row) {
-    const directChildren = Array.from(row.children);
-
-    for (const child of directChildren) {
-      const text = child.textContent?.trim();
-      if (text === BUY_TEXT || text === SELL_TEXT) {
-        return text;
-      }
-    }
-
-    const typeNode = Array.from(row.querySelectorAll('div, span, a'))
-      .find((node) => {
+    const typeNode = Array.from(row.querySelectorAll('div, span, a')).find(
+      (node) => {
         const text = node.textContent?.trim();
         return text === BUY_TEXT || text === SELL_TEXT;
-      });
+      }
+    );
 
     return typeNode?.textContent?.trim() ?? '';
   }
 
   function findRows(panel) {
-    return Array.from(panel.querySelectorAll('div'))
-      .filter((node) => {
-        if (!(node instanceof HTMLDivElement)) {
-          return false;
-        }
-
-        if (node.children.length < 4) {
-          return false;
-        }
-
-        const type = getRowType(node);
-        return type === BUY_TEXT || type === SELL_TEXT;
-      });
+    return Array.from(
+      panel.querySelectorAll('.g-table-body [data-sentry-component="ItemView"]')
+    );
   }
 
   function updateRows() {
-    const panel = getActivityPanel();
-    if (!panel) {
-      return;
-    }
+    for (const panel of getActivityPanels()) {
+      for (const row of findRows(panel)) {
+        row.classList.remove(BUY_CLASS, SELL_CLASS);
 
-    for (const row of findRows(panel)) {
-      row.classList.remove(BUY_CLASS, SELL_CLASS);
-
-      const type = getRowType(row);
-      if (type === BUY_TEXT) {
-        row.classList.add(BUY_CLASS);
-      } else if (type === SELL_TEXT) {
-        row.classList.add(SELL_CLASS);
+        const type = getRowType(row);
+        if (type === BUY_TEXT) {
+          row.classList.add(BUY_CLASS);
+        } else if (type === SELL_TEXT) {
+          row.classList.add(SELL_CLASS);
+        }
       }
     }
   }
