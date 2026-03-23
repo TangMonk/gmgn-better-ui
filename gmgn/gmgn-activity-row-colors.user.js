@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GMGN 活动表格买卖行改色
 // @namespace    https://gmgn.ai/
-// @version      0.1.3
+// @version      0.1.4
 // @description  将 GMGN 活动表格中的买入行文字改为白色，卖出行文字改为红色。
 // @author       Codex
 // @match        https://gmgn.ai/*
@@ -40,6 +40,16 @@
       }
 
       div[data-sentry-component="MakerTags"] [data-sentry-element="UserTagImg"] img {
+        width: 22px !important;
+        height: 22px !important;
+      }
+
+      div[data-sentry-element="UserTagImgs"][width="12"],
+      div[data-sentry-element="UserTagImgs"][width="12px"],
+      div[data-sentry-element="UserTagImgs"][height="12"],
+      div[data-sentry-element="UserTagImgs"][height="12px"],
+      div[data-sentry-element="UserTagImgs"][style*="width: 12px"],
+      div[data-sentry-element="UserTagImgs"][style*="height: 12px"] {
         width: 22px !important;
         height: 22px !important;
       }
